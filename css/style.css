@@ -33,7 +33,6 @@
   --text: #3b342f;
   --link: #184b44;
   --focus: #184b44;
-  --nav-bg: rgba(227, 224, 216, 0.70);
   --nav-text: #3b342f;
   --dropdown-bg: #ffffff;
   --dropdown-border: #000000;
@@ -154,14 +153,14 @@ h3 { font-size: 1.15rem; margin: 0 0 0.5rem; }
    transparent background, padding 1rem 1.25rem, 12px, weight 500,
    letter-spacing 1.5px, hover background lizard #c9c972,
    with a 20px x 1px earth line to the left of the text. */
-/* Nav translucency, Nov 28 2026: Webflow's nav is background
-   transparent + blur(20px). This bar was rgba egg at 0.92, nearly
-   opaque, so nothing showed through. It is now 0.70 egg + blur(20px):
-   page content shows through softly, and the text still passes AA
-   even over the darkest hero art (5.63:1, see the theme notes at the
-   end of this file). A fully transparent bar would fail over dark art. */
+/* Nav translucency, Dec 2 2026 (Ginko): match Webflow exactly —
+   background transparent + blur(20px), z-index 10. The bar was
+   0.70 egg + blur(20px) since Nov 28 2026; Ginko asked for the
+   Webflow feel, so the tint is gone and only the 20px blur frosts
+   the content scrolling underneath. Padding is unchanged — Ginko
+   says the current padding is perfect. */
 .nav {
-  background: var(--nav-bg);
+  background: transparent;
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   align-items: center;
@@ -616,7 +615,12 @@ footer a { color: var(--text); }
   .nav { min-height: 4rem; }
   .nav .logo img.logo-img { display: none; }
   .nav .logo img.logo-g { display: block; margin-right: auto; }
-  .menu-button { display: block; margin-left: auto; }
+  .menu-button { display: block; order: 3; }
+  /* Theme toggle sits LEFT of the hamburger on mobile (Dec 2 2026,
+     Ginko): order 2 with the auto left margin, so the pair groups
+     at the right as [toggle][hamburger]. Desktop is unchanged —
+     the toggle stays at the far right after the nav links. */
+  .theme-toggle { order: 2; margin-left: auto; }
   .nav-links {
     display: none;
     position: absolute;
@@ -755,7 +759,6 @@ html[data-theme="brown"] {
   --muted: #c8bba7;
   --rust-text: #e8b07e;
   --tangerine-text: #f8c05e;
-  --nav-bg: rgba(42, 35, 32, 0.72);
   --nav-text: #e9e2d3;
   --dropdown-bg: #3a2f29;
   --dropdown-border: rgba(233, 226, 211, 0.35);
@@ -793,7 +796,6 @@ html[data-theme="graphite"] {
   --muted: #b9bec6;
   --rust-text: #e0a370;
   --tangerine-text: #f8c05e;
-  --nav-bg: rgba(26, 29, 33, 0.72);
   --nav-text: #e8e6e1;
   --dropdown-bg: #23272e;
   --dropdown-border: rgba(232, 230, 225, 0.35);
@@ -818,8 +820,9 @@ html[data-theme="graphite"] {
 }
 
 /* Theme toggle — 44px round button in the nav bar. On desktop it
-   sits after the nav links; on mobile it stays in the bar next to
-   the hamburger (the .menu-button margin keeps them grouped right).
+   sits after the nav links, at the far right. On mobile it sits
+   immediately LEFT of the hamburger (Dec 2 2026, Ginko), ordered
+   ahead of it with the auto left margin grouping the pair right.
    The icon shown is the NEXT theme: moon = switch to dark brown,
    half-filled circle = switch to dark graphite, sun = back to
    light. The label is set by assets/js/theme.js. */
@@ -867,13 +870,28 @@ html[data-theme="graphite"] .theme-toggle .theme-icon-sun { display: block; }
 :is(html[data-theme="brown"], html[data-theme="graphite"]) .tags li.sun { color: var(--brown); }
 :is(html[data-theme="brown"], html[data-theme="graphite"]) .flower-button:hover { background: var(--lizard); color: var(--brown); }
 :is(html[data-theme="brown"], html[data-theme="graphite"]) .email-copy:hover { background: var(--sun); color: var(--brown); }
+/* Footer email button copy icon, Dec 2 2026 (Ginko): its SVG
+   strokes are hardcoded near-black #0F0602, which disappears
+   against a dark footer. In dark themes the strokes follow the
+   footer text colour (egg #e9e2d3 on brown, #e8e6e1 on graphite);
+   on hover, when the button goes sun yellow, they follow the
+   brown hover text instead. The lizard #c9c972 fill on the front
+   rect is left alone — it reads on dark and the stroke carries
+   the shape on hover. Light mode is unchanged. A CSS stroke
+   property overrides the SVG presentation attribute. */
+:is(html[data-theme="brown"], html[data-theme="graphite"]) .email-copy .copy-icon rect { stroke: var(--text); }
+:is(html[data-theme="brown"], html[data-theme="graphite"]) .email-copy:hover .copy-icon rect { stroke: var(--brown); }
 /* LinkedIn mark is a white SVG inverted to black on light; in dark
    themes it stays white. */
 :is(html[data-theme="brown"], html[data-theme="graphite"]) .footer-social img { filter: none; }
-/* The Ginko logo is dark green on transparent: unreadable on a dark
-   nav/footer, so it sits on a small egg chip in dark themes. */
-:is(html[data-theme="brown"], html[data-theme="graphite"]) .nav .logo,
-:is(html[data-theme="brown"], html[data-theme="graphite"]) .footer-logo { background: var(--egg); border-radius: 10px; padding: 4px 10px; }
+/* Logos in dark themes, Dec 2 2026 (Ginko): NO egg chip. The dark
+   themes used to put the nav and footer logos on a small egg
+   background with padding, which read as a weird light box around
+   the marks. The logo files are transparent PNGs and the mark
+   itself is mostly light lizard (#c9c972 family), so it reads
+   cleanly straight on the dark nav/footer with no box behind it.
+   The old rule (background: var(--egg); border-radius: 10px;
+   padding: 4px 10px on .nav .logo and .footer-logo) is deleted. */
 /* Grain stays subtle on dark. */
 :is(html[data-theme="brown"], html[data-theme="graphite"]) .noise { opacity: .06; }
 /* Rough prototype pages: white surfaces go to the dark panel colour. */
