@@ -255,6 +255,20 @@ h3 { font-size: 1.15rem; margin: 0 0 0.5rem; }
   z-index: 20;
 }
 .nav-dropdown.open .nav-dropdown-list { display: flex; flex-direction: column; gap: 2rem; }
+/* Prototypes dropdown opens on hover, Dec 2 2026 (Ginko). Desktop
+   widths with a real hover capability only — touch keeps tap-to-open
+   (click toggle below) and keyboard users get the same via
+   :focus-within. The inline script keeps aria-expanded in sync,
+   clears .open on mouseleave, and Escape closes it, so a
+   hover-opened menu closes when the pointer leaves. */
+@media (hover: hover) and (min-width: 992px) {
+  .nav-dropdown:hover .nav-dropdown-list { display: flex; flex-direction: column; gap: 2rem; }
+  .nav-dropdown:hover .chevron { transform: rotate(180deg); }
+}
+@media (min-width: 992px) {
+  .nav-dropdown:focus-within .nav-dropdown-list { display: flex; flex-direction: column; gap: 2rem; }
+  .nav-dropdown:focus-within .chevron { transform: rotate(180deg); }
+}
 .nav-dropdown-link {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -289,12 +303,17 @@ h3 { font-size: 1.15rem; margin: 0 0 0.5rem; }
    sits on amber #fbbf24 (from its own palette): light enough that the navy
    form reads (8.8:1) and the teal arrow still shows, and warm enough to
    read as a colour instead of blending into the dropdown like the old
-   white did. Rough concepts sits on sun yellow #f8c05e; the forest-green
-   sprout and dotted circle read on it, but note the mark's small sun-yellow
-   dot is the same colour as the background, so it disappears there. */
+   white did. Rough concepts sits on lizard #c9c972 (Dec 2 2026, Ginko):
+   it was sun yellow #f8c05e, too close to Form to Function's amber.
+   Lizard is from Ginko's own palette and the forest-green sprout and
+   dotted circle read on it (5.68:1, vs 5.96:1 on sun). The mark's
+   small sun-yellow dot stays invisible on lizard (1.05:1) — but it
+   was already invisible on sun yellow (1.0:1), so nothing is lost;
+   the tangerine leaf is equally low-contrast on both (1.89:1 vs
+   1.99:1) and stays decorative. */
 .nav-dropdown-link .thumb-logo-peerspect { background: #0b5e54; }
 .nav-dropdown-link .thumb-logo-form { background: #fbbf24; }
-.nav-dropdown-link .thumb-logo-rough { background: #f8c05e; }
+.nav-dropdown-link .thumb-logo-rough { background: #c9c972; }
 /* Hamburger — Webflow .menu-icon1, shown only under 991px */
 .menu-button {
   display: none;
@@ -625,8 +644,14 @@ footer a { color: var(--text); }
     display: none;
     position: absolute;
     top: 4.5rem;
-    left: 0;
-    right: 0;
+    /* Full width, edge to edge (Dec 2 2026, Ginko): the panel was
+       inset 4% on each side because its containing block is
+       .nav-inner (its backdrop-filter makes it one), and .nav-inner
+       is inset by the nav's 4% side padding. -4vw on each side
+       cancels exactly that inset — the 4vw must match the nav's
+       4% side padding. The inner content padding below stays. */
+    left: -4vw;
+    right: -4vw;
     background: var(--bg);
     border-bottom: 1px solid var(--dropdown-border);
     flex-direction: column;
@@ -716,13 +741,14 @@ footer a { color: var(--text); }
 /* Noise overlay, Nov 24 2026: Ginko's Webflow film grain, landing
    pages only since Nov 25 2026 (removed from all prototype pages).
    Same GIF and settings as Webflow (mindfullydesign.webflow.io):
-   .noise / .c-noise, fixed, full viewport, 256px tiles, opacity .1,
-   background transparent, no clipping, behind everything (z-index 0),
-   never blocking clicks or selection (pointer-events none). Page
-   content (main, wrap, footer) sits above it at z-index 1; the nav
-   already sits at z-index 10. */
-.noise { z-index:0; opacity:.1; background-color:transparent; background-image:url("https://cdn.prod.website-files.com/65aa0538768bf69053e3bb51/667098bd72787f95a8fd90f9_5c06f51d6e75c933fe05c728_giphy.gif"); background-size:256px; background-clip:border-box; mix-blend-mode:normal; justify-content:center; align-items:center; width:100%; display:block; position:fixed; inset:0; overflow:visible; pointer-events:none; }
-.noise.c-noise { z-index:0; opacity:.1; mix-blend-mode:normal; background-clip:border-box; display:block; position:fixed; overflow:visible; pointer-events:none; }
+   .noise / .c-noise, fixed, full viewport, 256px tiles, opacity
+   .05 (halved from .1, Dec 2 2026 — Ginko finds the grain
+   overstimulating), background transparent, no clipping, behind
+   everything (z-index 0), never blocking clicks or selection
+   (pointer-events none). Page content (main, wrap, footer) sits
+   above it at z-index 1; the nav already sits at z-index 10. */
+.noise { z-index:0; opacity:.05; background-color:transparent; background-image:url("https://cdn.prod.website-files.com/65aa0538768bf69053e3bb51/667098bd72787f95a8fd90f9_5c06f51d6e75c933fe05c728_giphy.gif"); background-size:256px; background-clip:border-box; mix-blend-mode:normal; justify-content:center; align-items:center; width:100%; display:block; position:fixed; inset:0; overflow:visible; pointer-events:none; }
+.noise.c-noise { z-index:0; opacity:.05; mix-blend-mode:normal; background-clip:border-box; display:block; position:fixed; overflow:visible; pointer-events:none; }
 main, .wrap, footer { position:relative; z-index:1; }
 
 /* ============================================================
@@ -892,8 +918,9 @@ html[data-theme="graphite"] .theme-toggle .theme-icon-sun { display: block; }
    cleanly straight on the dark nav/footer with no box behind it.
    The old rule (background: var(--egg); border-radius: 10px;
    padding: 4px 10px on .nav .logo and .footer-logo) is deleted. */
-/* Grain stays subtle on dark. */
-:is(html[data-theme="brown"], html[data-theme="graphite"]) .noise { opacity: .06; }
+/* Grain stays subtle on dark (0.03, halved from 0.06 along with the
+   base 0.10 -> 0.05, Dec 2 2026). */
+:is(html[data-theme="brown"], html[data-theme="graphite"]) .noise { opacity: .03; }
 /* Rough prototype pages: white surfaces go to the dark panel colour. */
 :is(html[data-theme="brown"], html[data-theme="graphite"]) .picker,
 :is(html[data-theme="brown"], html[data-theme="graphite"]) .toggle,
