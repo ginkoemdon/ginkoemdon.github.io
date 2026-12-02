@@ -21,8 +21,91 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Krona+One&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css?v=20261202e" />
+  <link rel="stylesheet" href="./assets/entrance/entrance.css?v=20261202a" />
 </head>
 <body id="top">
+  <!-- Gamified lab entrance, Dec 2 2026 — DRAFT, preview only.
+       The visitor scans Ginko's lab ID badge (one click, no friction),
+       doors slide open onto a code-drawn lab interior, then this overlay
+       fades and the landing page underneath is revealed. Wired up by
+       assets/js/entrance.js. The landing page below is untouched. -->
+  <div class="lab-entrance" id="lab-entrance" role="dialog" aria-modal="true" aria-labelledby="lab-entrance-title" hidden>
+    <svg class="lab-entrance__interior" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="lab-glow" cx="0.5" cy="0.5" r="0.65">
+          <stop offset="0" stop-color="#f8c05e" stop-opacity="0.95" />
+          <stop offset="0.55" stop-color="#f8c05e" stop-opacity="0.35" />
+          <stop offset="1" stop-color="#f8c05e" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="lab-vignette" cx="0.5" cy="0.46" r="0.75">
+          <stop offset="0.55" stop-color="#241f1c" stop-opacity="0" />
+          <stop offset="1" stop-color="#241f1c" stop-opacity="0.55" />
+        </radialGradient>
+      </defs>
+      <rect width="1200" height="800" fill="#241f1c" />
+      <!-- ceiling, floor, walls: a corridor converging on the doorway -->
+      <polygon points="0,0 1200,0 680,300 520,300" fill="#2a2320" />
+      <polygon points="0,800 1200,800 680,500 520,500" fill="#4a3b30" />
+      <polygon points="0,0 520,300 520,500 0,800" fill="#372c1f" />
+      <polygon points="1200,0 680,300 680,500 1200,800" fill="#372c1f" />
+      <!-- ceiling light strips -->
+      <polygon points="70,0 190,0 545,300 520,300" fill="#f8c05e" opacity="0.32" />
+      <polygon points="1010,0 1130,0 680,300 655,300" fill="#f8c05e" opacity="0.32" />
+      <!-- floor perspective lines -->
+      <g stroke="#e3e0d8" stroke-opacity="0.16" stroke-width="3">
+        <line x1="150" y1="800" x2="560" y2="500" />
+        <line x1="380" y1="800" x2="580" y2="500" />
+        <line x1="600" y1="800" x2="600" y2="500" />
+        <line x1="820" y1="800" x2="620" y2="500" />
+        <line x1="1050" y1="800" x2="640" y2="500" />
+      </g>
+      <g stroke="#e3e0d8" stroke-opacity="0.10" stroke-width="3">
+        <line x1="180" y1="640" x2="1020" y2="640" />
+        <line x1="330" y1="720" x2="870" y2="720" />
+      </g>
+      <!-- the glowing doorway at the end, with the lab's mountains -->
+      <rect x="520" y="300" width="160" height="200" fill="url(#lab-glow)" />
+      <polygon points="520,500 560,400 600,460 640,390 680,500" fill="#184b44" />
+      <polygon points="520,500 580,430 620,470 680,500" fill="#2c8a4c" />
+      <circle cx="600" cy="360" r="22" fill="#f8c05e" />
+      <rect x="520" y="300" width="160" height="200" fill="none" stroke="#f8c05e" stroke-width="4" />
+      <rect width="1200" height="800" fill="url(#lab-vignette)" />
+    </svg>
+    <div class="lab-entrance__door lab-entrance__door--left" aria-hidden="true"></div>
+    <div class="lab-entrance__door lab-entrance__door--right" aria-hidden="true"></div>
+    <button class="lab-entrance__sound" id="lab-sound-toggle" type="button" aria-pressed="true" aria-label="Sound on. Turn sound off.">
+      <svg class="lab-sound-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+      <svg class="lab-sound-off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none" /><line x1="16" y1="9" x2="22" y2="15" /><line x1="22" y1="9" x2="16" y2="15" /></svg>
+    </button>
+    <div class="lab-entrance__stage">
+      <p class="lab-entrance__eyebrow">Ginko's AI Playground</p>
+      <h2 class="lab-entrance__title" id="lab-entrance-title">Welcome to the lab</h2>
+      <p class="lab-entrance__lede">Show your lab badge to step inside.</p>
+      <div class="lab-entrance__badge">
+        <img src="assets/entrance/lab-id-badge.png" alt="Ginko's lab access ID badge" width="480" height="700" />
+        <span class="lab-entrance__scanline" aria-hidden="true"></span>
+      </div>
+      <p class="lab-entrance__status" id="lab-status" aria-live="polite">Badge ready. One tap to enter.</p>
+      <button class="btn btn-primary lab-entrance__scan" id="lab-scan" type="button">Scan badge to enter</button>
+      <button class="lab-entrance__skip" id="lab-skip" type="button">Skip entrance</button>
+    </div>
+  </div>
+  <script>
+  /* Lab entrance, Dec 2 2026 (draft): show once per browser session,
+     unless ?entrance=1 forces it. Inline so the overlay appears before
+     first paint; assets/js/entrance.js wires up the rest. */
+  (function () {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var force = params.get('entrance') === '1';
+      var seen = sessionStorage.getItem('playground-entrance-seen');
+      if (force || !seen) {
+        document.getElementById('lab-entrance').hidden = false;
+        document.documentElement.classList.add('lab-entrance-open');
+      }
+    } catch (e) {}
+  })();
+  </script>
   <div class="noise c-noise" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to main content</a>
   <!-- Nav — style copied from Webflow (mindfullydesign.webflow.io), own simple JS, no Webflow JS.
@@ -62,7 +145,7 @@
   </header>
   <div class="wrap">
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       <section class="hero">
         <p class="eyebrow">AI design lab</p>
         <h1 class="stylized">AI is the terrain. I map it.</h1>
@@ -177,5 +260,6 @@
   })();
   </script>
   <script src="assets/js/theme.js?v=20261202e"></script>
+  <script src="assets/js/entrance.js?v=20261202a"></script>
 </body>
 </html>
