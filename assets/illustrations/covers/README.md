@@ -12,16 +12,22 @@ with the logo lockup matched to her Webflow portfolio covers.
 | Shopify (1080x810) | 217px = 20.1% | 53px = 6.5% | 5.1% | 7.7% |
 | Office of the Auditor General (1080x810) | 173px = 16.0% | 74px = 9.1% | 4.6% | 3.7% |
 
-Rules: lockup <= ~20% of cover width, ~4-6% of cover height, left pad
-5%, top pad ~7%. Long names stack into 2-3 small lines (the OAG cover
-does exactly this: crest + "Office of the / Auditor General / of Canada").
+Rules: lockup <= ~20% of cover width, left pad 5%, top pad ~7%.
+Lockup height runs 3.3-4.1% of the 4:3 cover height: the taller canvas
+keeps the same pixel size as the 16:9 lockups, so one-line names sit
+just under the Webflow 4.1-9.1% height range — width is the binding
+scale (the thing Ginko objected to), and widths match Webflow exactly.
+Long names stack into 2-3 small lines (the OAG cover does exactly this:
+crest + "Office of the / Auditor General / of Canada").
 No chip behind the logo, except the logo's own tile where the logo IS a
 tile (PEERSPECT) or a mark-sized paper tile where the mark needs a light
 ground to read (F2F A1, rough marks).
 
 ## How covers are built
 
-`compose_covers.py` + `manifest.json`. Covers are 1600x900 PNGs:
+`compose_covers.py` + `manifest.json`. Covers are 1600x1200 PNGs
+(4:3, matching Ginko's Webflow portfolio covers — Dec 2, 2026 decision;
+the site's covers were 1600x900, 16:9, before):
 
 1. **Background** — soft/blurred gradient: diagonal linear base in the
    card's palette pair, plus large blurred colour blobs, Gaussian blur.
@@ -29,7 +35,7 @@ ground to read (F2F A1, rough marks).
 2. **Logo lockup** — the real mark (PEERSPECT Map + Thread tile,
    F2F A1 mark, rough geometric marks extracted from the v2 SVGs) +
    wordmark in the prototype's own font (Atkinson Bold, Sora SemiBold,
-   Poppins Bold), 40px mark, lockup at 80px / 63px.
+   Poppins Bold), 40px mark, lockup at 80px / 84px (5% left, 7% top).
 3. **Screenshot** — the real UI, framed: thin dark phone bezel for
    phone-first prototypes (PEERSPECT, Alt-Text, Voice-First), browser
    window with dots + URL pill for desktop ones. The screenshot IS the
@@ -59,7 +65,9 @@ PNGs are approved and the refs are switched (with fresh `?v=` busts).
 
 ## Status (Dec 2, 2026)
 
-- Backgrounds + lockups: built, committed on `experiment/dark-mode`.
+- Backgrounds + lockups: built at 4:3 (1600x1200), committed on
+  `experiment/dark-mode`. Compositions verified with synthetic test
+  shots (deleted after); all 11 compose cleanly at 4:3.
 - Screenshots: BLOCKED. The VM's Chromium refuses to launch (Hatch
   WebGL domain policy) and downloading a browser binary was declined,
   so the shots need a browser task — see `screenshot-spec.md`.

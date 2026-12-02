@@ -15,9 +15,10 @@ covers, measured from the real files:
     left pad 4.6%, top pad 3.7%.
 
 Rules applied here:
-  - Cover 1600x900 (16:9, as the site's cards use).
-  - Logo lockup: left pad 5% (80px), top pad 7% (63px), mark 40px tall,
-    lockup height ~40-52px (4.4-5.8% of cover height), lockup width
+  - Cover 1600x1200 (4:3, matching Ginko's Webflow portfolio covers,
+    Dec 2 2026 decision — the site's covers were 16:9 before).
+  - Logo lockup: left pad 5% (80px), top pad 7% (84px), mark 40px tall,
+    lockup height ~40-52px (3.3-4.3% of cover height), lockup width
     <= ~20% of cover width. Long names stack into 2 lines (OAG precedent).
   - No chip behind the logo, except the logo's own tile where the logo
     IS a tile (PEERSPECT) or a small paper tile where the mark needs a
@@ -53,8 +54,8 @@ import numpy as np  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))  # repo root (worktree)
 ILLU = os.path.join(ROOT, "assets", "illustrations")
-COVER_W, COVER_H = 1600, 900
-LOGO_LEFT, LOGO_TOP = 80, 63  # 5% / 7% of cover, from the Webflow measurement
+COVER_W, COVER_H = 1600, 1200
+LOGO_LEFT, LOGO_TOP = 80, 84  # 5% / 7% of cover, from the Webflow measurement
 MARK_H = 40
 
 FONTS = {
@@ -193,7 +194,7 @@ def drop_shadow(canvas, box, radius, blur=26, alpha=110, dy=16):
     canvas.alpha_composite(sh)
 
 
-def frame_phone(shot, target_h=660, bezel=(29, 43, 40), bezel_w=12, radius=48):
+def frame_phone(shot, target_h=880, bezel=(29, 43, 40), bezel_w=12, radius=48):
     """Wrap a 390x844 phone screenshot in a thin dark bezel + soft shadow."""
     inner_h = target_h - 2 * bezel_w
     inner_w = round(inner_h * shot.size[0] / shot.size[1])
@@ -211,7 +212,7 @@ def frame_phone(shot, target_h=660, bezel=(29, 43, 40), bezel_w=12, radius=48):
     return frame
 
 
-def frame_browser(shot, target_w=1040, chrome_h=46, radius=20, url=None):
+def frame_browser(shot, target_w=1200, chrome_h=46, radius=20, url=None):
     """Wrap a 1280x800 desktop screenshot in a browser window + soft shadow."""
     inner_w = target_w - 24
     inner_h = round(inner_w * shot.size[1] / shot.size[0])
@@ -308,32 +309,32 @@ def compose_cover(name, cfg, manifest):
     frame_kind = cfg["frame"]
     if frame_kind == "phone":
         shot = Image.open(os.path.join(shots, cfg["shot"])).convert("RGBA")
-        dev = frame_phone(shot, target_h=cfg.get("phone_h", 660))
+        dev = frame_phone(shot, target_h=cfg.get("phone_h", 880))
         x = (COVER_W - dev.size[0]) // 2
-        y = cfg.get("top", 170)
+        y = cfg.get("top", 190)
         bg.alpha_composite(dev, (x, y))
     elif frame_kind == "browser":
         shot = Image.open(os.path.join(shots, cfg["shot"])).convert("RGBA")
-        dev = frame_browser(shot, target_w=cfg.get("win_w", 1040), url=cfg.get("url"))
+        dev = frame_browser(shot, target_w=cfg.get("win_w", 1200), url=cfg.get("url"))
         x = (COVER_W - dev.size[0]) // 2
-        y = cfg.get("top", 140)
+        y = cfg.get("top", 233)
         bg.alpha_composite(dev, (x, y))
     elif frame_kind == "fan":
         angles = [-11, 0, 11]
         devices = []
         for sname in cfg["shots"]:
             shot = Image.open(os.path.join(shots, sname)).convert("RGBA")
-            devices.append(frame_phone(shot, target_h=cfg.get("phone_h", 560)))
+            devices.append(frame_phone(shot, target_h=cfg.get("phone_h", 720)))
         total_w = sum(d.size[0] for d in devices) - 2 * cfg.get("overlap", 60)
         x = (COVER_W - total_w) // 2
-        y = cfg.get("top", 210)
+        y = cfg.get("top", 270)
         for dev, ang in zip(devices, angles):
             rot = dev.rotate(ang, resample=Image.BICUBIC, expand=True)
             bg.alpha_composite(rot, (x, y))
             x += dev.size[0] - cfg.get("overlap", 60)
     elif frame_kind == "tiles":
         cols = cfg.get("cols", 3)
-        tw, th = cfg.get("tile", [360, 225])
+        tw, th = cfg.get("tile", [420, 263])
         gap = cfg.get("gap", 24)
         tiles = []
         for sname in cfg["shots"]:
@@ -360,7 +361,7 @@ def compose_cover(name, cfg, manifest):
         rows = (len(tiles) + cols - 1) // cols
         grid_h = rows * (th + 60) + (rows - 1) * (gap - 60)
         x0 = (COVER_W - grid_w) // 2
-        y0 = cfg.get("top", 220)
+        y0 = cfg.get("top", 340)
         for i, tile in enumerate(tiles):
             r, c = divmod(i, cols)
             bg.alpha_composite(
@@ -369,14 +370,14 @@ def compose_cover(name, cfg, manifest):
     elif frame_kind == "depth":
         back = Image.open(os.path.join(shots, cfg["shots"][0])).convert("RGBA")
         front = Image.open(os.path.join(shots, cfg["shots"][1])).convert("RGBA")
-        back_dev = frame_browser(back, target_w=cfg.get("win_w", 820), url=cfg.get("url"))
-        front_dev = frame_browser(front, target_w=cfg.get("win_w", 820), url=cfg.get("url2"))
+        back_dev = frame_browser(back, target_w=cfg.get("win_w", 960), url=cfg.get("url"))
+        front_dev = frame_browser(front, target_w=cfg.get("win_w", 960), url=cfg.get("url2"))
         dim = Image.new("RGBA", back_dev.size, (255, 255, 255, 0))
         back_dim = Image.blend(back_dev, dim, 0.45)
-        bg.alpha_composite(back_dim, (cfg.get("back_xy", [150, 170])[0],
-                                      cfg.get("back_xy", [150, 170])[1]))
-        bg.alpha_composite(front_dev, (cfg.get("front_xy", [560, 270])[0],
-                                       cfg.get("front_xy", [560, 270])[1]))
+        bg.alpha_composite(back_dim, (cfg.get("back_xy", [140, 227])[0],
+                                      cfg.get("back_xy", [140, 227])[1]))
+        bg.alpha_composite(front_dev, (cfg.get("front_xy", [500, 360])[0],
+                                       cfg.get("front_xy", [500, 360])[1]))
     else:
         raise ValueError(f"unknown frame {frame_kind}")
     return bg.convert("RGB")
