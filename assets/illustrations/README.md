@@ -2,13 +2,35 @@
 
 All covers are SVG code (not generated images), in Ginko's palette, mid-century geometric style. Edit the `.svg` file directly to change a shape or colour.
 
+## v3 — real screenshots (Dec 2, 2026, Ginko) — IN PROGRESS, not on preview
+
+Ginko graded the v2 covers and rejected the approach: the code-drawn UI
+mockups look like a rookie UI designer made them. v3 uses **real
+screenshots of the actual prototypes**, with the logo lockup matched to
+her Webflow portfolio covers, measured from the real files (Clubhouse
+lockup 20.2% of cover width, Shopify 20.1%, OAG 16.0% with a 3-line
+stacked name). Full method, pipeline and screenshot spec live in
+`covers/` (`covers/README.md`, `covers/compose_covers.py`,
+`covers/manifest.json`, `covers/screenshot-spec.md`).
+
+Status: blurred gradient backgrounds + logo lockups are built (all
+lockups 10.9–19.6% of cover width, 4.4–5.4% of height — inside the
+measured Webflow range). **Screenshots are still missing** — the VM's
+Chromium refuses to launch and downloading a browser binary was declined,
+so the shots need a browser task (see `covers/screenshot-spec.md`).
+No v3 cover is composed yet and nothing is on the preview. The v2 SVG
+covers below are still what `index.html` / `prototypes/index.html`
+reference until v3 is approved.
+
 ## The template (Dec 2, 2026, Ginko)
 
 Every cover follows Ginko's Webflow Featured Works template: the
-prototype's logo or mark top left on a rounded chip, a gradient
-background (a different colour pair per card, all from her palette),
-and in the middle a mockup of the actual prototype's UI — the real UI,
-not abstract art. Cool geometric style, polished, not childish.
+prototype's logo or mark top left, small (see the measured scale above),
+a soft/blurred gradient background (a different colour pair per card,
+all from her palette), and in the middle a real screenshot of the actual
+prototype's UI — the real UI, not abstract art and not a redrawn mockup.
+Cool geometric style, polished, not childish. Senior standard throughout:
+tight spacing, real UI, nothing chunky or junior-looking.
 
 The six rough prototypes have no designed logo of their own, so each
 cover uses a small geometric mark drawn from its own UI instead
